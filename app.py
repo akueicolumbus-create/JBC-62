@@ -57,6 +57,7 @@ fig = px.bar(
 fig.update_traces(texttemplate="$%{text:.0f}", textposition="outside")
 fig.update_layout(height=420, yaxis_title="USD / month")
 st.plotly_chart(fig, use_container_width=True)
+st.caption("Source: sidebar prices — MTN, Zain and Digitel daily 2GB bundles and Starlink monthly plans, converted at the live rate.")
 
 # Break-even line
 st.subheader("Break-even vs. Starlink Lite")
@@ -89,6 +90,7 @@ with col1:
     fig2.update_traces(texttemplate="%{x}%")
     fig2.update_layout(height=320)
     st.plotly_chart(fig2, use_container_width=True)
+    st.caption("Source: ITU / World Bank device data. Illustrative.")
 
 with col2:
     customer = st.selectbox(
@@ -122,6 +124,34 @@ c1.metric("Mobile internet penetration", f"+{pen_gain:.1f}%", "vs. baseline")
 c2.metric("Data usage", f"+{data_gain:.0f}%", "vs. baseline")
 c3.metric("GDP impact", f"+${gdp_gain:.0f}M", "cumulative to 2030")
 st.caption("Interpolated from GSMA 'Taxing Mobile Connectivity' scenario. Illustrative, not a forecast.")
+
+
+# ============ MODULE 4: WHAT WOULD YOU PAY AT THE CAFÉ ============
+st.header("4. What would you pay at the café?")
+st.markdown("A day on **mobile bundles** vs. a day on **café Wi-Fi tickets** — JBC-62 Internet Cafe, Munuki Block C, Juba.")
+
+hours = st.slider("Hours online per day", 1, 12, 3)
+days = st.slider("Days online per month", 1, 30, 20)
+
+if hours <= 2:
+    ticket = 1000
+elif hours <= 3:
+    ticket = 2000
+elif hours <= 5:
+    ticket = 3000
+else:
+    ticket = 6000
+
+cafe_month = ticket * days
+mobile_day_low = min(mtn_daily_ssp, zain_daily_ssp, digitel_daily_ssp)
+mobile_day_high = max(mtn_daily_ssp, zain_daily_ssp, digitel_daily_ssp)
+mobile_month_low = mobile_day_low * days
+mobile_month_high = mobile_day_high * days
+
+st.write(f"**At the café:** {cafe_month:,.0f} SSP per month — the {ticket:,.0f} SSP ticket, {days} days.")
+st.write(f"**On mobile bundles:** {mobile_month_low:,.0f}–{mobile_month_high:,.0f} SSP per month — one 2GB daily bundle each day, cheapest to most expensive in the sidebar.")
+st.write(f"**You keep:** {mobile_month_low - cafe_month:,.0f}–{mobile_month_high - cafe_month:,.0f} SSP per month.")
+st.caption("Café: cheapest ticket that covers your hours. Prices: JBC-62 Internet Cafe price list, November 2026.")
 
 # ============ CLOSING ============
 st.divider()
