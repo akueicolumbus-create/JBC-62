@@ -15,7 +15,7 @@ st.caption(
 st.sidebar.header("⚙️ Your Live Figures")
 ssp_per_usd = st.sidebar.number_input(
     "SSP per 1 USD (your market rate)",
-    min_value=1000.0, max_value=50000.0, value=7082.5, step=100.0
+    min_value=1000.0, max_value=50000.0, value=7800.0, step=100.0
 )
 fuel_price = st.sidebar.number_input(
     "Petrol price (SSP / litre)", min_value=1000.0, max_value=100000.0, value=25000.0, step=500.0
@@ -47,7 +47,7 @@ fig1 = px.bar(
 fig1.update_traces(texttemplate="%{text}%", textposition="outside")
 fig1.update_layout(height=400, showlegend=False, coloraxis_showscale=False)
 st.plotly_chart(fig1, use_container_width=True)
-st.caption("Source: JMMI Market Overview, 1–10 June 2026 [citation:2]")
+st.caption("Source: JMMI Market Overview, 1–10 June 2026")
 
 # ============ MODULE 2: EXCHANGE RATE TREND ============
 st.header("2. Exchange rate: the slow bleed")
@@ -58,8 +58,8 @@ st.markdown(
 
 # Hardcoded recent trend (replace with your own daily records for precision)
 fx_trend = pd.DataFrame({
-    "Month": ["Jun 2025", "Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Nov 2026"],
-    "SSP per USD": [5200, 5600, 6000, 6400, 6900, 7100],  # illustrative recent path
+    "Month": ["Jun 2025", "Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Nov 2026", "Dec 2026"],
+    "SSP per USD": [5200, 5600, 6000, 6400, 6900, 7100, 7800],  # illustrative recent path; Dec 2026 is JBC-62's own recorded rate (Dec 2, 2026)
 })
 fig2 = px.line(
     fx_trend, x="Month", y="SSP per USD", markers=True,
@@ -69,7 +69,7 @@ fig2.update_layout(height=350)
 st.plotly_chart(fig2, use_container_width=True)
 st.caption(
     "Trading Economics: SSP down ~26% year-on-year. "
-    "AfDB monthly rate (Oct 2026) shows SSP 7,791 per UA. "
+    "AfDB monthly rate (Oct 2026) shows SSP 7,791 per UA — the AfDB's Unit of Account, not US dollars. "
     "Your sidebar rate overrides these for calculations."
 )
 
@@ -84,7 +84,7 @@ with col2:
     st.markdown(
         "WFP weekly monitor (8–14 June 2026): petrol prices ranged from "
         "**SSP 13,000 to 37,500 per litre**, with large week-to-week swings "
-        "in Mabior (−34%) and Rumbek (+25%) [citation:4]. "
+        "in Mabior (−34%) and Rumbek (+25%). "
         "For your shop, fuel is not just delivery cost — it is a signal of "
         "how far customers can travel to reach you."
     )
@@ -129,7 +129,7 @@ st.warning(
     "JMMI June 2026: **25% of 47 assessed markets** were classified as having "
     "'limited functionality' — meaning they struggle to provide accessible, "
     "affordable essential goods. If your customers are in or near these markets, "
-    "expect slower payments and lower purchasing power. [citation:2]"
+    "expect slower payments and lower purchasing power."
 )
 
 # ============ CLOSING ============
