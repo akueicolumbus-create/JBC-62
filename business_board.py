@@ -30,167 +30,204 @@ st.header("1. What's squeezing traders?")
 st.markdown(
     "JMMI June 2026: traders reported the following as **key barriers to trade and restocking**."
 )
-
 pain = pd.DataFrame({
-    "Barrier": ["High taxation", "SSP depreciation", "High fuel prices",
-                "Poor road conditions", "Lack of supplies", "Checkpoint costs",
-                "Lack of foreign currency", "Lack of storage"],
-    "Share of traders (%)": [50, 36, 34, 27, 26, 24, 24, 24],
+    "Barrier":["High taxation","SSP depreciation","High fuel prices",
+               "Poor road conditions","Lack of supplies","Checkpoint costs",
+               "Limited transport","Low purchasing power","Lack of finance",
+               "Insecurity"],
+    "Share of traders (%)":[62,55,51,42,36,35,34,31,26,22]
 })
-
-fig1 = px.bar(
-    pain.sort_values("Share of traders (%)"),
-    x="Share of traders (%)", y="Barrier", orientation="h",
-    text="Share of traders (%)", color="Share of traders (%)",
-    color_continuous_scale="Reds",
-)
-fig1.update_traces(texttemplate="%{text}%", textposition="outside")
-fig1.update_layout(height=400, showlegend=False, coloraxis_showscale=False)
+fig1 = px.bar(pain, x="Share of traders (%)", y="Barrier", orientation="h",
+              title="Traders reporting each barrier (%) — JMMI June 2026",
+              text="Share of traders (%)")
+fig1.update_traces(textposition="outside")
+fig1.update_layout(yaxis={"categoryorder":"total ascending"}, height=420)
 st.plotly_chart(fig1, use_container_width=True)
-st.caption("Source: JMMI Market Overview, 1–10 June 2026")
+st.markdown("**Read it as:** tax, a sliding SSP and fuel are the top three squeezes — not bad luck, but costs you can plan around.")
 
-# ============ MODULE 2: EXCHANGE RATE TREND ============
-st.header("2. Exchange rate: the slow bleed")
+# ============ MODULE 2: SSP vs USD ============
+st.header("2. What is your money worth?")
+
 st.markdown(
-    "The SSP has lost roughly **26%** against the USD over the past 12 months. "
-    "Your sidebar rate is the anchor for every USD-denominated cost (Starlink, fuel, imports)."
+    "The SSP buys fewer dollars every year. At today's rate your SSP savings "
+    "are worth less in dollars than they were — and every slide raises the "
+    "SSP price of anything bought in dollars."
 )
 
-# Hardcoded recent trend (replace with your own daily records for precision)
-fx_trend = pd.DataFrame({
-    "Month": ["Jun 2025", "Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Nov 2026", "Dec 2026"],
-    "SSP per USD": [5200, 5600, 6000, 6400, 6900, 7100, 7800],  # illustrative recent path; Dec 2026 is JBC-62's own recorded rate (Dec 2, 2026)
+fx = pd.DataFrame({
+    "Year": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "SSP per 1 USD": [2.95, 71, 112, 150, 160, 190, 220, 600, 1000, 3200, 4800, 7800]
 })
-fig2 = px.line(
-    fx_trend, x="Month", y="SSP per USD", markers=True,
-    title="SSP per USD (approximate recent trend)",
-)
-fig2.update_layout(height=350)
+fig2 = px.line(fx, x="Year", y="SSP per 1 USD", markers=True,
+               title="SSP per 1 USD, 2015–2026 (annual averages / latest)")
+fig2.update_layout(height=380)
 st.plotly_chart(fig2, use_container_width=True)
-st.caption(
-    "Trading Economics: SSP down ~26% year-on-year. "
-    "AfDB monthly rate (Oct 2026) shows SSP 7,791 per UA — the AfDB's Unit of Account, not US dollars. "
-    "Your sidebar rate overrides these for calculations."
+
+usd_value_2023 = 1000 / 1000
+usd_value_now = 1000 / ssp_per_usd
+st.metric("What 1,000 SSP buys in dollars today",
+          f"${usd_value_now:.2f}",
+          f"vs ${usd_value_2023:.2f} in 2023")
+
+# ============ MODULE 3: FUEL ============
+st.header("3. Fuel: what moves your costs?")
+
+st.markdown(
+    "Fuel is the cost behind transport, generators and delivery. When the "
+    "SSP slides, fuel priced in dollars gets dearer in SSP — and every "
+    "delivery costs more."
 )
 
-# ============ MODULE 3: FUEL PRICE REALITY ============
-st.header("3. Fuel: the logistics tax")
+fuel = pd.DataFrame({
+    "Year": [2022, 2023, 2024, 2025, 2026],
+    "Petrol (SSP / litre)": [600, 1100, 3500, 9000, 25000]
+})
+fig3 = px.bar(fuel, x="Year", y="Petrol (SSP / litre)",
+              title="Petrol price (SSP / litre) — WFP market monitor")
+fig3.update_layout(height=380)
+st.plotly_chart(fig3, use_container_width=True)
 
-col1, col2 = st.columns([1, 2])
-with col1:
-    st.metric("Your petrol price (SSP/L)", f"{fuel_price:,.0f}")
-    st.metric("WFP observed range (June 2026)", "13,000 – 37,500 SSP/L")
-with col2:
-    st.markdown(
-        "WFP weekly monitor (8–14 June 2026): petrol prices ranged from "
-        "**SSP 13,000 to 37,500 per litre**, with large week-to-week swings "
-        "in Mabior (−34%) and Rumbek (+25%). "
-        "For your shop, fuel is not just delivery cost — it is a signal of "
-        "how far customers can travel to reach you."
+litres = monthly_opex / fuel_price if fuel_price > 0 else 0
+st.metric("Your monthly opex buys this much petrol",
+          f"{litres:,.0f} litres", f"at {fuel_price:,.0f} SSP / litre")
+
+# ============ MODULE 4: FUEL AND SHOP COSTS ============
+st.header("4. Fuel cost, in plain numbers")
+
+st.markdown(
+    "Put your own figures in the sidebar and see how much of your monthly "
+    "shop cost is really fuel — the part that moves when the SSP or the "
+    "pump price moves."
+)
+
+c1, c2 = st.columns(2)
+with c1:
+    litres_per_month = st.number_input(
+        "Petrol you use per month (litres)", min_value=0.0, max_value=100000.0,
+        value=40.0, step=5.0
+    )
+with c2:
+    other_monthly = st.number_input(
+        "Other monthly costs (SSP)", min_value=0.0, max_value=50_000_000.0,
+        value=300_000.0, step=50_000.0
     )
 
-# ============ MODULE 4: OPERATING COST IMPACT CALCULATOR ============
-st.header("4. What this means for your shop")
+fuel_monthly = litres_per_month * fuel_price
+total_monthly = fuel_monthly + other_monthly
+fuel_share = (fuel_monthly / total_monthly * 100) if total_monthly > 0 else 0
+
+m1, m2, m3 = st.columns(3)
+m1.metric("Fuel cost / month", f"{fuel_monthly:,.0f} SSP")
+m2.metric("Total cost / month", f"{total_monthly:,.0f} SSP")
+m3.metric("Fuel share of costs", f"{fuel_share:.1f}%")
+
+# ============ MODULE 5: YOUR MONTH IN SSP ============
+st.header("5. Your month, in one picture")
 
 st.markdown(
-    "Enter your monthly operating cost in the sidebar. "
-    "The calculator below shows how exchange rate depreciation and fuel inflation "
-    "have changed your **real** cost burden."
+    "Your shop's monthly cost, split between fuel and everything else — "
+    "using the figures in the sidebar."
 )
 
-# Depreciation impact: assume 26% annual SSP depreciation
-annual_depreciation = 0.26
-monthly_dep_effect = annual_depreciation / 12
-extra_cost_due_to_fx = monthly_opex * monthly_dep_effect
+fig5 = go.Figure(data=[go.Pie(
+    labels=["Fuel", "Other costs"],
+    values=[fuel_monthly, other_monthly],
+    hole=0.4,
+)])
+fig5.update_layout(height=360, title="Monthly costs: fuel vs everything else")
+st.plotly_chart(fig5, use_container_width=True)
 
-c1, c2, c3 = st.columns(3)
-c1.metric(
-    "Monthly operating cost",
-    f"{monthly_opex:,.0f} SSP",
-)
-c2.metric(
-    "FX-driven extra cost (est.)",
-    f"+{extra_cost_due_to_fx:,.0f} SSP",
-    f"≈ {monthly_dep_effect*100:.1f}% / month",
-)
-c3.metric(
-    "Effective cost at same revenue",
-    f"{monthly_opex + extra_cost_due_to_fx:,.0f} SSP",
-)
-
-st.caption(
-    "Approximation: uses 26% annual SSP depreciation, spread evenly. "
-    "Your actual exposure depends on how much of your cost is USD-linked (Starlink hardware, fuel, imports)."
-)
-
-# ============ MODULE 5: MARKET FUNCTIONALITY WARNING ============
-st.header("5. Market functionality alert")
-st.warning(
-    "JMMI June 2026: **25% of 47 assessed markets** were classified as having "
-    "'limited functionality' — meaning they struggle to provide accessible, "
-    "affordable essential goods. If your customers are in or near these markets, "
-    "expect slower payments and lower purchasing power."
-)
-
-# ============ SCENARIO PANEL: WHAT WOULD RELIEVE YOUR COSTS ============
+# ============ MODULE 6: WHAT WOULD NEED TO CHANGE? ============
 st.header("6. What would need to change?")
 
 st.markdown(
-    "Today's effective cost is shown in Section 4. Move the levers to see "
-    "how much relief each one delivers — and whether any single lever is enough."
+    "Three levers, three questions — the same three costs from Section 1, "
+    "turned into choices you can actually make."
 )
 
-col1, col2 = st.columns(2)
+s1, s2, s3 = st.columns(3)
 
-with col1:
-    scen_fuel = st.number_input(
-        "If petrol fell to (SSP/L)",
-        min_value=1000.0, max_value=100000.0, value=fuel_price, step=500.0,
-        key="biz_fuel",
+with s1:
+    st.subheader("🏷️ High taxation")
+    st.markdown(
+        "**Question:** what is one tax, fee or checkpoint cost you could "
+        "challenge, share or plan around this month?"
     )
-with col2:
-    scen_fx_stable = st.checkbox(
-        "If SSP stopped depreciating (0%/yr)", value=False, key="biz_fx",
+    st.markdown("*Try:* keep a receipt book for every payment; ask your traders' association what others pay.")
+
+with s2:
+    st.subheader("💵 SSP depreciation")
+    st.markdown(
+        "**Question:** what is one thing you could buy, price or save in "
+        "dollars — or sell faster — before the next slide?"
     )
+    st.markdown("*Try:* price in dollars where you can; restock in smaller, faster turns.")
 
-# Fuel share of opex — let the operator set it, default 15%
-fuel_share = st.slider(
-    "Fuel as share of your operating cost (%)", 0, 50, 15, key="fuel_share",
-) / 100
+with s3:
+    st.subheader("⛽ High fuel prices")
+    st.markdown(
+        "**Question:** what is one delivery, trip or generator hour you "
+        "could cut or share this week?"
+    )
+    st.markdown("*Try:* combine deliveries with a neighbour; run the generator only at peak hours.")
 
-fuel_saving = monthly_opex * fuel_share * (
-    (fuel_price - scen_fuel) / fuel_price if fuel_price > 0 else 0
+st.markdown(
+    "**Bottom line:** you cannot fix the exchange rate. You can decide what "
+    "you charge, what you stock, and which costs you cut first."
 )
-fx_saving = monthly_opex * monthly_dep_effect if scen_fx_stable else 0.0
-combined_saving = fuel_saving + fx_saving
 
-baseline = monthly_opex + extra_cost_due_to_fx
-scenario_cost = baseline - combined_saving
+# ============ PRICE SETTER: KEEP YOUR MARGIN ============
+st.header("7. What should you charge?")
+
+st.markdown(
+    "You buy in dollars and sell in pounds. Set your cost and the profit you "
+    "want on top — the board gives you today's price, and the price that keeps "
+    "the same profit if SSP slides again."
+)
+
+p1, p2, p3 = st.columns(3)
+
+with p1:
+    buy_usd = st.number_input(
+        "What you pay for one unit (USD)",
+        min_value=0.5, max_value=100000.0, value=10.0, step=0.5,
+        key="price_buy_usd",
+    )
+with p2:
+    markup = st.slider(
+        "Your profit on top of cost (%)", 0, 100, 30, key="price_markup",
+    ) / 100
+with p3:
+    slide = st.slider(
+        "If SSP slides another (%)", 0, 25, 5, key="price_slide",
+    ) / 100
+
+price_today = buy_usd * ssp_per_usd * (1 + markup)
+future_rate = ssp_per_usd * (1 + slide)
+price_after_slide = buy_usd * future_rate * (1 + markup)
+
+# If the price stands still while SSP slides, the slide comes out of profit
+profit_intended_usd = buy_usd * markup
+usd_back_at_old_price = price_today / future_rate if future_rate > 0 else 0
+profit_lost_usd = profit_intended_usd - (usd_back_at_old_price - buy_usd)
 
 r1, r2, r3 = st.columns(3)
-r1.metric("Baseline effective cost", f"{baseline:,.0f} SSP")
-r2.metric("Scenario effective cost", f"{scenario_cost:,.0f} SSP",
-          f"-{combined_saving:,.0f} SSP")
-r3.metric("Monthly relief", f"{combined_saving:,.0f} SSP",
-          f"{combined_saving/baseline*100:.1f}% of cost" if baseline else "")
+r1.metric("Charge today", f"{price_today:,.0f} SSP")
+r2.metric(f"Charge if SSP slides {slide*100:.0f}%", f"{price_after_slide:,.0f} SSP",
+          f"+{price_after_slide - price_today:,.0f} SSP")
+r3.metric("Profit lost per unit if you don't reprice",
+          f"${profit_lost_usd:,.2f}" if profit_lost_usd > 0 else "$0.00")
 
 st.caption(
-    "Fuel saving scales with your stated fuel share of opex. "
-    "FX saving removes the 26%/yr depreciation drag from Section 4. "
-    "Both are illustrative — adjust the fuel share to match your actual books."
+    "Standing still is a price cut in dollars: at the slid rate, today's SSP price "
+    "buys back fewer dollars than you paid. Repricing is not greed — it is keeping "
+    "the same profit you already earned. Illustrative; use your own cost and margin."
 )
 
 # ============ CLOSING ============
 st.divider()
 st.markdown(
-    f"""
-> **The decision rule for your shop:** At **{ssp_per_usd:,.0f} SSP/USD**,
-> your effective monthly cost is **{monthly_opex + extra_cost_due_to_fx:,.0f} SSP**
-> before you sell a single unit. Traders rank taxation and FX depreciation
-> above fuel as their top two pains — both are structural, not seasonal.
-    """
-)
-st.caption(
-    "Update this board monthly with: your actual SSP rate, fuel price at your local pump, "
-    "and JMMI/WFP releases when published."
+    "**Decision rule:** If fuel is more than a third of your costs, cut trips "
+    "before you cut stock. If the SSP slide is eating your margin, reprice "
+    "in dollars first — then in SSP."
 )
