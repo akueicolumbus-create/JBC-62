@@ -224,10 +224,82 @@ st.caption(
     "the same profit you already earned. Illustrative; use your own cost and margin."
 )
 
+# ============ SECTION 7b: HOW MUCH VOLUME CAN YOU AFFORD TO LOSE? ============
+st.subheader("7b. The volume threshold: when does standing still win?")
+
+st.markdown(
+    "Repricing protects your dollar profit **per unit** — but only if customers keep buying. "
+    "This finds the point where losing customers costs you more than the margin you protected."
+)
+
+c1, c2, c3, c4 = st.columns(4)
+with c1:
+    vt_cost = st.number_input("Unit cost (USD)", 0.5, 10000.0, 10.0, 0.5, key="vt_cost")
+with c2:
+    vt_markup = st.number_input("Markup on cost (%)", 1.0, 200.0, 30.0, 1.0, key="vt_markup")
+with c3:
+    vt_rate = st.number_input("Today's rate (SSP/USD)", 1000.0, 50000.0, 7800.0, 100.0, key="vt_rate")
+with c4:
+    vt_slide = st.number_input("SSP slide before restock (%)", 0.0, 100.0, 5.0, 0.5, key="vt_slide")
+
+# Core math
+profit_now = vt_cost * vt_markup / 100                     # $3.00 at defaults
+price_now = (vt_cost + profit_now) * vt_rate               # 101,400 SSP
+rate_after = vt_rate * (1 + vt_slide / 100)                # 8,190
+profit_if_still = price_now / rate_after - vt_cost         # $2.38 realized
+loss_per_unit = profit_now - profit_if_still               # $0.62
+threshold = loss_per_unit / profit_now if profit_now > 0 else 0.0
+
+m1, m2, m3 = st.columns(3)
+m1.metric("Profit if you reprice", f"${profit_now:.2f} / unit")
+m2.metric("Profit if you stand still", f"${profit_if_still:.2f} / unit",
+          f"-${loss_per_unit:.2f}")
+m3.metric("You can afford to lose up to", f"{threshold*100:.1f}% of volume",
+          "before standing still wins")
+
+# Visual: total profit on a 100-unit baseline
+import numpy as np
+loss_grid = np.linspace(0, 0.40, 41)
+reprice_total = 100 * profit_now * (1 - loss_grid)
+still_total = np.full_like(loss_grid, 100 * profit_if_still)
+
+fig7b = go.Figure()
+fig7b.add_trace(go.Scatter(x=loss_grid*100, y=reprice_total, name="Reprice",
+                           line=dict(color="#2E86AB", width=3)))
+fig7b.add_trace(go.Scatter(x=loss_grid*100, y=still_total, name="Stand still",
+                           line=dict(color="#C0392B", width=3, dash="dash")))
+fig7b.add_vline(x=threshold*100, line_dash="dot", line_color="grey",
+                annotation_text=f"threshold {threshold*100:.0f}%",
+                annotation_position="top")
+fig7b.update_layout(
+    title="Profit on 100 units: reprice vs. stand still",
+    xaxis_title="Volume lost after repricing (%)",
+    yaxis_title="Total profit (USD)",
+    height=360, hovermode="x unified",
+    legend=dict(orientation="h", y=1.12),
+)
+st.plotly_chart(fig7b, use_container_width=True)
+
+one_in_text = f"1 in {1/threshold:.0f}" if threshold > 0 else "—"
+st.markdown(
+    f"**The decision rule:** repricing keeps your **${profit_now:.2f}** per unit. "
+    f"Standing still keeps only **${profit_if_still:.2f}**. So repricing wins as long as "
+    f"you lose **fewer than {threshold*100:.0f} of every 100 customers** — "
+    f"about **{one_in_text}**. Beyond that, the price rise has cost you more "
+    f"trade than the margin it saved."
+)
+
+st.caption(
+    f"Defaults: ${vt_cost:.2f} cost, {vt_markup:.0f}% markup on cost, "
+    f"{vt_rate:,.0f} SSP/USD, {vt_slide:.1f}% slide → price to hold profit "
+    f"{price_now * (1 + vt_slide/100):,.0f} SSP. "
+    "Ignores competitor pricing, and assumes customers react only to your price change."
+)
+
 # ============ CLOSING ============
 st.divider()
 st.markdown(
-    "**Decision rule:** If fuel is more than a third of your costs, cut trips "
-    "before you cut stock. If the SSP slide is eating your margin, reprice "
-    "in dollars first — then in SSP."
+        "**Decision rule:** If fuel is more than a third of your costs, cut trips "
+        "before you cut stock. If the SSP slide is eating your margin, reprice "
+        "in dollars first — then in SSP."
 )
