@@ -132,14 +132,62 @@ st.warning(
     "expect slower payments and lower purchasing power."
 )
 
+# ============ SCENARIO PANEL: WHAT WOULD RELIEVE YOUR COSTS ============
+st.header("6. What would need to change?")
+
+st.markdown(
+    "Today's effective cost is shown in Section 4. Move the levers to see "
+    "how much relief each one delivers — and whether any single lever is enough."
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    scen_fuel = st.number_input(
+        "If petrol fell to (SSP/L)",
+        min_value=1000.0, max_value=100000.0, value=fuel_price, step=500.0,
+        key="biz_fuel",
+    )
+with col2:
+    scen_fx_stable = st.checkbox(
+        "If SSP stopped depreciating (0%/yr)", value=False, key="biz_fx",
+    )
+
+# Fuel share of opex — let the operator set it, default 15%
+fuel_share = st.slider(
+    "Fuel as share of your operating cost (%)", 0, 50, 15, key="fuel_share",
+) / 100
+
+fuel_saving = monthly_opex * fuel_share * (
+    (fuel_price - scen_fuel) / fuel_price if fuel_price > 0 else 0
+)
+fx_saving = monthly_opex * monthly_dep_effect if scen_fx_stable else 0.0
+combined_saving = fuel_saving + fx_saving
+
+baseline = monthly_opex + extra_cost_due_to_fx
+scenario_cost = baseline - combined_saving
+
+r1, r2, r3 = st.columns(3)
+r1.metric("Baseline effective cost", f"{baseline:,.0f} SSP")
+r2.metric("Scenario effective cost", f"{scenario_cost:,.0f} SSP",
+          f"-{combined_saving:,.0f} SSP")
+r3.metric("Monthly relief", f"{combined_saving:,.0f} SSP",
+          f"{combined_saving/baseline*100:.1f}% of cost" if baseline else "")
+
+st.caption(
+    "Fuel saving scales with your stated fuel share of opex. "
+    "FX saving removes the 26%/yr depreciation drag from Section 4. "
+    "Both are illustrative — adjust the fuel share to match your actual books."
+)
+
 # ============ CLOSING ============
 st.divider()
 st.markdown(
     f"""
-    > **The decision rule for your shop:** At **{ssp_per_usd:,.0f} SSP/USD**, 
-    > your effective monthly cost is **{monthly_opex + extra_cost_due_to_fx:,.0f} SSP** 
-    > before you sell a single unit. Traders rank taxation and FX depreciation 
-    > above fuel as their top two pains — both are structural, not seasonal.
+> **The decision rule for your shop:** At **{ssp_per_usd:,.0f} SSP/USD**,
+> your effective monthly cost is **{monthly_opex + extra_cost_due_to_fx:,.0f} SSP**
+> before you sell a single unit. Traders rank taxation and FX depreciation
+> above fuel as their top two pains — both are structural, not seasonal.
     """
 )
 st.caption(
