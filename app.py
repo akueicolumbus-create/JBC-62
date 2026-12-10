@@ -153,6 +153,55 @@ st.write(f"**On mobile bundles:** {mobile_month_low:,.0f}–{mobile_month_high:,
 st.write(f"**You keep:** {mobile_month_low - cafe_month:,.0f}–{mobile_month_high - cafe_month:,.0f} SSP per month.")
 st.caption("Café: cheapest ticket that covers your hours. Prices: JBC-62 Internet Cafe price list, November 2026.")
 
+# ============ SCENARIO PANEL: WHAT WOULD NEED TO CHANGE ============
+st.header("5. What would need to change?")
+
+st.markdown(
+    "The break-even above is today's reality. Move the levers below to see "
+    "which one actually expands access — and by how much."
+)
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    scen_ssp = st.number_input(
+        "If SSP stabilizes at (per USD)",
+        min_value=1000.0, max_value=50000.0, value=ssp_per_usd, step=250.0,
+        key="scen_ssp",
+    )
+with col2:
+    scen_excise = st.slider(
+        "If excise tax falls to (%)", 10, 26, 26, key="scen_excise",
+    )
+with col3:
+    scen_starlink = st.number_input(
+        "If Starlink Lite falls to (USD/mo)",
+        min_value=5.0, max_value=100.0, value=starlink_lite, step=1.0,
+        key="scen_starlink",
+    )
+
+# Recompute break-even under scenario
+mobile_avg_scen = (
+    (mtn_daily_ssp + zain_daily_ssp + digitel_daily_ssp) / 3 / scen_ssp / 2
+)
+# crude tax pass-through: lower excise -> lower mobile price (assume 60% pass-through)
+tax_factor = 1 - ((26 - scen_excise) / 16) * 0.30
+mobile_avg_scen *= tax_factor
+
+be_scen = scen_starlink / mobile_avg_scen if mobile_avg_scen > 0 else 0
+
+s1, s2, s3 = st.columns(3)
+s1.metric("Current break-even", f"{be_gb:.0f} GB/mo")
+s2.metric("Scenario break-even", f"{be_scen:.0f} GB/mo",
+          f"{be_scen - be_gb:+.0f} GB")
+s3.metric("Customers newly reachable",
+          f"{(be_gb - be_scen):.0f} GB/mo lower" if be_scen < be_gb else "no change")
+
+st.caption(
+    "Lower break-even = Starlink becomes affordable at lower usage = larger addressable market. "
+    "Assumes 60% of any excise cut passes through to consumer prices. Illustrative."
+)
+
 # ============ CLOSING ============
 st.divider()
 st.markdown(
