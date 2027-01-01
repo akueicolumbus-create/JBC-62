@@ -8,9 +8,9 @@ st.set_page_config(page_title="JBC-62 | Connectivity Decisions", layout="wide")
 st.sidebar.header("⚙️ Live Inputs")
 ssp_per_usd = st.sidebar.number_input(
     "SSP per 1 USD (your market rate)",
-    min_value=1000.0, max_value=50000.0, value=7082.5, step=100.0,
+    min_value=1000.0, max_value=50000.0, value=7650.0, step=100.0,
 )
-st.sidebar.caption("Default: 100 USD = 708,250 SSP")
+st.sidebar.caption("Default: 100 USD = 765,000 SSP (rate of Dec 26, 2026)")
 
 st.sidebar.divider()
 st.sidebar.subheader("Mobile data (SSP)")
