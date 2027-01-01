@@ -53,11 +53,11 @@ for day in DAYS:
 st.header("Weekly costs")
 w1, w2, w3 = st.columns(3)
 wages = w1.number_input("Staff wages (SSP)", min_value=0, step=1000, value=260000)
-starlink_wk = w2.number_input("Starlink for the week (SSP)", min_value=0, step=500, value=89962)
-rent_wk = w3.number_input("Rent for the week (SSP)", min_value=0, step=500, value=40892)
+starlink_wk = w2.number_input("Starlink for the week (SSP)", min_value=0, step=500, value=97171)
+rent_wk = w3.number_input("Rent for the week (SSP)", min_value=0, step=500, value=44169)
 st.caption(
     "Pre-filled from the café's usual week: wages 260,000; Starlink $55/month ÷ 4.33; "
-    "rent $25/month ÷ 4.33 — at $100 = 708,250 SSP. Change them if the week was different."
+    "rent $25/month ÷ 4.33 — at $100 = 765,000 SSP (rate of Dec 26, 2026). Change them if the week was different."
 )
 
 total_sales = tot_browsing + tot_printing
